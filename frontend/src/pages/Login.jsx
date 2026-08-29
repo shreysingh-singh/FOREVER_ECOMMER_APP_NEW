@@ -24,7 +24,7 @@ function Login() {
         if(response.data.success){
           setToken(response.data.token);
           localStorage.setItem('token', response.data.token);
-          toast.success(response.data.message || response.data.msg);
+          toast.success("Account created successfully!");
         }else{
           toast.error(response.data.message || response.data.msg);
         }
@@ -35,7 +35,7 @@ function Login() {
         if (response.data.success) {
           setToken(response.data.token);
           localStorage.setItem("token", response.data.token);
-          toast.success(response.data.message || response.data.msg);
+          toast.success("Login successful!");
         } else {
           toast.error(response.data.message || response.data.msg);
         }
@@ -111,7 +111,7 @@ function Login() {
           </p>
         )}
       </div>
-      <button className="bg-black text-white font-light px-8 py-2 mt-4 rounded-md curss">
+      <button className="bg-black text-white font-light px-8 py-2 mt-4 rounded-md cursor-pointer ">
         {currentState === "Login" ? "Login" : "Sign Up"}
       </button>
     </form>

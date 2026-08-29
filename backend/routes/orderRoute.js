@@ -1,6 +1,6 @@
 import express, { Router } from 'express'
 import adminAuthMiddleware from '../middleware/adminAuth.js';
-import { allOrders, placeOrder, placeOrderRazorpay, placeOrderStripe, updateStatus, userOrders, verifyStripe } from '../controllers/orderControllers.js';
+import { allOrders, placeOrder, placeOrderRazorpay, placeOrderStripe, updateStatus, userOrders, verifyRazorPay, verifyStripe } from '../controllers/orderControllers.js';
 import authUser from '../middleware/auth.js';
 
 const orderRouter = express.Router();
@@ -19,5 +19,6 @@ orderRouter.post('/userorders', authUser, userOrders);
 
 // verify Payment
 orderRouter.post("/verifyStripe", authUser, verifyStripe);
+orderRouter.post("/verifyRazorpay", authUser, verifyRazorPay);
 
 export default orderRouter;

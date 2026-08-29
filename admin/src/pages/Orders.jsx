@@ -16,7 +16,7 @@ function Orders({ token }) {
         { headers: { token } },
       );
       if (response.data.success) {
-        setOrders(response.data.orders);
+        setOrders(response.data.orders.reverse());
       } else {
         toast.error(response.data.message);
       }

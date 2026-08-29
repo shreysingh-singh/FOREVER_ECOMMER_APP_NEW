@@ -29,6 +29,37 @@ function PlaceOrder() {
     setFormData(data => ({...data,[name]:value}));
   } 
 
+  const initPay = (order) => {
+    const options = {
+      key: import.meta.env.VITE_RAZOR_PAY_ID,
+      amount: order.amount,
+      currency: order.currency,
+      name: 'Order Payment',
+      description: 'Order Payment',
+      order_id: order.id,
+      receipt: order.receipt,
+      handler: async(response) => {
+        console.log(response);
+
+        try {
+          const { data } = await axios.post(
+            backend_URL + "/api/v1/order/verifyRazorpay", response , {headers:{token}}
+          );
+          if(data.success){
+            navigate('/orders');
+            setCartItems({});
+          }
+        } catch (error) {
+          console.log(error);
+          toast.error(error.message)
+        }
+        
+      }
+    };
+    const rzp = new window.Razorpay(options);
+    rzp.open()
+  }
+
   const onSubmitHandler = async(event) => {
     event.preventDefault();
     try {
@@ -52,31 +83,61 @@ function PlaceOrder() {
         origin: window.location.origin,
         amount: getCartAmount() + delivery_fee
       }
-      switch(method){
-
-        case 'cod':
-          const response = await axios.post(backend_URL+'/api/v1/order/place',orderData,{headers:{token}});
-          if(response.data.success){
-            setCartItems({});
-            navigate('/orders');
-          }else{
-            toast.error(response.data.message)
-          }
-          
-        break;
-
-        case 'stripe':
-          const responsestripe = await axios.post(
-            backend_URL + "/api/v1/order/stripe",orderData,{headers:{token}}
+      switch (method) {
+        case "cod":
+          const response = await axios.post(
+            backend_URL + "/api/v1/order/place",
+            orderData,
+            { headers: { token } },
           );
-          if(responsestripe.data.success){
-            const {session_url} = responsestripe.data
+          if (response.data.success) {
+            setCartItems({});
+            navigate("/orders");
+          } else {
+            toast.error(response.data.message);
+          }
+
+          break;
+
+        case "stripe":
+          const responsestripe = await axios.post(
+            backend_URL + "/api/v1/order/stripe",
+            orderData,
+            { headers: { token } },
+          );
+          if (responsestripe.data.success) {
+            const { session_url } = responsestripe.data;
             window.location.replace(session_url);
-          }else{
+          } else {
             toast.error(responsestripe.data.message);
           }
 
-        break;
+          break;
+
+        case "razorpay":
+          try {
+            const responseRazorpay = await axios.post(
+              backend_URL + "/api/v1/order/razorpay",
+              orderData,
+              {
+                headers: {
+                  token,
+                },
+              },
+            );
+
+            if (responseRazorpay.data.success) {
+              initPay(responseRazorpay.data.order);
+            } else {
+              console.log("RAZORPAY FAILED:", responseRazorpay.data.message);
+            }
+          } catch (error) {
+            console.log("RAZORPAY ERROR:", error);
+            console.log("ERROR RESPONSE:", error.response?.data);
+          }
+
+          break;
+
         default:
           break;
       }
